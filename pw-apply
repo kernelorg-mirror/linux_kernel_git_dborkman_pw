@@ -205,6 +205,13 @@ done
 [ ! -z "$mbox" ]   && [ ! -z "$series" ] && usage
 [   -z "$mbox" ]   && [   -z "$series" ] && [ -z "$cover" ] && usage
 [ ! -z "$accept" ] && [ ! -z "$mbox" ]   && usage
+
+target=$(git branch --show-current)
+if [ -z "$accept" ] && [ -z "$target" ]; then
+  echo "HEAD is detached; checkout a local branch before running pw-apply" >&2
+  exit 1
+fi
+
 [ ! -z "$series" ] && mbox_from_series $series $min_age
 if [ ! -z "$mbox" ]; then
   # Pick up the series behind a patchwork mbox URL, so that -b merges
@@ -219,7 +226,6 @@ fi
 [ ! -z "$accept" ] && accept_series $series
 [ ! -z "$no_merge" ] && merge=
 
-target=$(git branch --show-current)
 branch="mbox"
 
 body=
